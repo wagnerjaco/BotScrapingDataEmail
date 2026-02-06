@@ -6,7 +6,13 @@
 *.ko
 *.obj
 *.elf
-
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
 # Linker output
 *.ilk
 *.map
