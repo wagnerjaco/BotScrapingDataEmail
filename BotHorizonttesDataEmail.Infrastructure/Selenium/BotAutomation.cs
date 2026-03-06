@@ -5,6 +5,8 @@ using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
 using System.Text.RegularExpressions;
+using System.Diagnostics;
+using System.IO;
 using WebDriverManager;
 using WebDriverManager.DriverConfigs.Impl;
 
@@ -21,7 +23,10 @@ namespace BotHorizonttesDataEmail.Infrastructure.Selenium
 
         public async Task ExecuteAsync()
         {
-            new DriverManager().SetUpDriver(new ChromeConfig());
+            string chromePath = @"C:\Program Files\Google\Chrome\Application\chrome.exe";
+            var version = FileVersionInfo.GetVersionInfo(chromePath).FileVersion; // ex: "145.0.7632.160"
+            new DriverManager().SetUpDriver(new ChromeConfig(), version);
+
             var options = new OpenQA.Selenium.Chrome.ChromeOptions();
             options.AddArgument("--start-maximized");
             options.AddArgument("--disable-notifications");
@@ -30,26 +35,29 @@ namespace BotHorizonttesDataEmail.Infrastructure.Selenium
             string code = string.Empty;
             using var driver = new ChromeDriver(options);
             var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(seconds));
-            using var driver2 = new ChromeDriver(options);
-            var wait2 = new WebDriverWait(driver, TimeSpan.FromSeconds(seconds));
+
           
 
             driver.Navigate().GoToUrl(_botSettings.Url);
             wait.Until(ExpectedConditions.ElementIsVisible(By.Id(":r2:"))).SendKeys(_botSettings.User);
-            wait.Until(ExpectedConditions.ElementIsVisible(By.Name("password"))).SendKeys(_botSettings.Password);
-            driver.FindElement(By.CssSelector("button[type='submit']")).Click();
+            driver.FindElement(By.XPath("/html/body/div/div/div/div/div/div/div/div/div[2]/form/div/div[2]/button")).Click();
+            wait.Until(ExpectedConditions.ElementIsVisible(By.Id("signup-password"))).SendKeys(_botSettings.Password);
+            driver.FindElement(By.XPath("/html/body/div/div/div/div/div/div/div/div/div[2]/form/div/div[2]/button[1]")).Click();
 
             //abri um novo navegador para acessar o email e pegar o codigo de acesso 
-
+            using var driver2 = new ChromeDriver(options);
+            var wait2 = new WebDriverWait(driver, TimeSpan.FromSeconds(seconds));
             try
             {
-               
+
+
                 driver2.Navigate().GoToUrl(_botSettings.UrlEmail);
-                wait.Until(ExpectedConditions.ElementIsVisible(By.Id("user"))).SendKeys(_botSettings.EmailUser);
-                driver2.FindElement(By.Id("pass")).SendKeys(_botSettings.EmailPassword);
+                driver2.FindElement(By.XPath("/html/body/div[2]/div/div[3]/div/div/div[2]/div[2]/form/div[2]/input")).SendKeys(_botSettings.EmailUser);
+                driver2.FindElement(By.XPath("/html/body/div[2]/div/div[3]/div/div/div[2]/div[2]/form/div[4]/input")).SendKeys(_botSettings.EmailPassword);
                 driver2.FindElement(By.Id("login_submit")).Click();
-                wait2.Until(ExpectedConditions.ElementIsVisible(By.Id("launchActiveButton"))).Click();
-                var emails = driver.FindElements(By.XPath("//tr[contains(@class,'message')]"));
+                //     wait2.Until(ExpectedConditions.ElementIsVisible(By.Id("activeClientContainer"))).Click();
+                //wait.Until(ExpectedConditions.ElementIsVisible(By.XPath("//*[@id=\"rcmrowNTg\"]/td[0]/input")));
+                var emails = driver.FindElements(By.XPath("/html/body/div[1]/div[3]/div[4]/table[2]/tbody/tr[1]/td[2]"));
 
                 if (emails.Any())
                 {

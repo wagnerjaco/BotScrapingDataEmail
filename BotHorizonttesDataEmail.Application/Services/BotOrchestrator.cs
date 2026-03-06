@@ -19,7 +19,7 @@ namespace BotHorizonttesDataEmail.Application.Services
         {
             try
             {
-                await _automation.ExecuteAsync();
+                 await _automation.ExecuteAsync();
                 await _process.ProcessAsync();
                 await _dataBaseRestore.RestoreAsync();
             }

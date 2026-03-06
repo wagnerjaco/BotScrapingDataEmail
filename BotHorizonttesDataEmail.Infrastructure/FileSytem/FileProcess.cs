@@ -1,11 +1,7 @@
 ﻿using BotHorizonttesDataEmail.Application.Interfaces;
 using BotHorizonttesDataEmail.Domain.Settings;
 using ICSharpCode.SharpZipLib.GZip;
-using OpenQA.Selenium.DevTools.V142.Network;
-using System;
-using System.Collections.Generic;
 using System.IO.Compression;
-using System.Text;
 
 namespace BotHorizonttesDataEmail.Infrastructure.FileSytem
 {
